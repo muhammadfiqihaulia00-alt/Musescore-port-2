@@ -12,8 +12,9 @@ INCLUDEPATH += \
     $$MUSESCORE_SOURCE_DIR/global \
     $$MUSESCORE_SOURCE_DIR/libmscore \
     $$MUSESCORE_SOURCE_DIR/thirdparty \
-    $$MUSESCORE_SOURCE_DIR/thirdparty/dtl \
-    $$MUSESCORE_SOURCE_DIR/thirdparty/freetype/include \
+    $MUSESCORE_SOURCE_DIR/thirdparty/dtl \
+    $MUSESCORE_SOURCE_DIR/thirdparty/qzip \
+    $MUSESCORE_SOURCE_DIR/thirdparty/freetype/include \
     $$MUSESCORE_BUILD_DIR \
     $$MUSESCORE_BUILD_DIR/include \
     $$MUSESCORE_BUILD_DIR/thirdparty/freetype/include
