@@ -62,8 +62,12 @@ public:
             return false;
         }
 
+        core_->appendScore(candidate);
+        core_->setCurrentScore(candidate);
         candidate->doLayout();
         if (candidate->pages().isEmpty()) {
+            core_->scores().removeAll(candidate);
+            core_->setCurrentScore(score_);
             delete candidate;
             if (errorMessage)
                 *errorMessage = QStringLiteral("The score loaded, but MuseScore produced no pages.");
@@ -75,8 +79,6 @@ public:
             delete score_;
         }
         score_ = candidate;
-        core_->setCurrentScore(score_);
-        core_->appendScore(score_);
         renderPages();
         return true;
     }
