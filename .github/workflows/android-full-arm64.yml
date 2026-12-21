@@ -35,6 +35,20 @@ jobs:
           fetch-depth: 1
           submodules: false
 
+      - name: Patch Android-incompatible stderr diagnostic in MuseScore source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("upstream/MuseScore/libmscore/check.cpp")
+          text = source.read_text()
+          old = 'fprintf(stderr,"whoo???\\n");'
+          new = 'qWarning("whoo???");'
+          if old not in text:
+              raise SystemExit("Expected stderr diagnostic was not found; refusing an unsafe patch.")
+          source.write_text(text.replace(old, new, 1))
+          print("Replaced the unsupported stderr diagnostic with Qt logging.")
+          PY
+
       - name: Set up Java for Android SDK tools
         uses: actions/setup-java@v4
         with:
@@ -81,15 +95,6 @@ jobs:
             -DQt5_DIR="$QT_ROOT_DIR/lib/cmake/Qt5" \
             -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH \
             -DCMAKE_BUILD_TYPE=Release
-
-      - name: Reuse verified MuseScore 3.6.2 Android ARM64 core archive
-        uses: actions/download-artifact@v4
-        with:
-          name: musescore-3.6.2-notation-core-arm64
-          path: build-core
-          repository: ${{ github.repository }}
-          run-id: 50856493722
-          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Compile MuseScore notation engine when no verified archive is available
         run: |
