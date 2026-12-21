@@ -8,6 +8,8 @@ on:
     paths:
       - "android/core/**"
       - ".github/workflows/android-core-arm64.yml"
+
+permissions:
   contents: read
 
 concurrency:
@@ -97,5 +99,6 @@ jobs:
           path: |
             build-core/libmscore/*.a
             build-core/global/*.a
+            build-core/thirdparty/freetype/*.a
           if-no-files-found: error
           retention-days: 14
