@@ -80,6 +80,7 @@ jobs:
             -DANDROID_STL=c++_shared \
             -DMUSESCORE_SOURCE_DIR="$GITHUB_WORKSPACE/upstream/MuseScore" \
             -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
+            -DQt5_DIR="$QT_ROOT_DIR/lib/cmake" \
             -DCMAKE_BUILD_TYPE=Release
 
       - name: Compile the upstream notation engine
