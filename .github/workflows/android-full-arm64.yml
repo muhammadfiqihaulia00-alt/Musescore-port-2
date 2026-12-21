@@ -146,6 +146,7 @@ jobs:
           "$QT_ROOT_DIR/bin/androiddeployqt" \
             --input "$PWD/android-MuseScoreAndroid-deployment-settings.json" \
             --output "$PWD/android-build" \
+            --deployment bundled \
             --android-platform android-31 \
             --gradle --verbose
           find "$PWD/android-build" -type f -name '*.apk' -print
