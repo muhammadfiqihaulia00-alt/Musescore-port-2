@@ -1,12 +1,35 @@
-QT += widgets
+QT += widgets concurrent network printsupport xmlpatterns svg
 CONFIG += c++11
 TEMPLATE = app
 TARGET = MuseScoreAndroid
-VERSION = 0.1.0
+VERSION = 0.2.0
+
+MUSESCORE_SOURCE_DIR = $$PWD/../upstream/MuseScore
+MUSESCORE_BUILD_DIR = $$PWD/../build-core
+
+INCLUDEPATH += \
+    $$MUSESCORE_SOURCE_DIR \
+    $$MUSESCORE_SOURCE_DIR/global \
+    $$MUSESCORE_SOURCE_DIR/libmscore \
+    $$MUSESCORE_SOURCE_DIR/thirdparty \
+    $$MUSESCORE_SOURCE_DIR/thirdparty/dtl \
+    $$MUSESCORE_SOURCE_DIR/thirdparty/freetype/include \
+    $$MUSESCORE_BUILD_DIR \
+    $$MUSESCORE_BUILD_DIR/include \
+    $$MUSESCORE_BUILD_DIR/thirdparty/freetype/include
 
 SOURCES += main.cpp
 
-# First device target: modern 64-bit Android phones.
+LIBS += \
+    $$MUSESCORE_BUILD_DIR/libmscore/liblibmscore.a \
+    $$MUSESCORE_BUILD_DIR/global/libglobal.a \
+    $$MUSESCORE_BUILD_DIR/thirdparty/freetype/libmscore_freetype.a
+
+RESOURCES += \
+    $$MUSESCORE_SOURCE_DIR/mscore/musescore.qrc \
+    $$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Leland.qrc \
+    $$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Bravura.qrc
+
 ANDROID_ABIS = arm64-v8a
 ANDROID_MIN_SDK_VERSION = 23
 ANDROID_TARGET_SDK_VERSION = 31
