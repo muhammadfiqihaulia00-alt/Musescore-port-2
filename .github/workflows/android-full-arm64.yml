@@ -101,12 +101,21 @@ jobs:
             cmake --build build-core --target libmscore --parallel 2
           fi
 
+      - name: Build missing QZip dependency when absent from cached core archive
+        run: |
+          if ! test -s build-core/thirdparty/qzip/libqzip.a; then
+            echo "QZip archive was not present in the cached artifact; compiling the configured qzip target."
+            cmake --build build-core --target qzip --parallel 2
+          fi
+
       - name: Verify native notation libraries
         run: |
           test -s build-core/libmscore/liblibmscore.a
+          test -s build-core/thirdparty/qzip/libqzip.a
           test -s build-core/global/libglobal.a
           test -s build-core/thirdparty/freetype/libmscore_freetype.a
           file build-core/libmscore/liblibmscore.a
+          file build-core/thirdparty/qzip/libqzip.a
 
       - name: Configure Android application against the real notation engine
         run: |
