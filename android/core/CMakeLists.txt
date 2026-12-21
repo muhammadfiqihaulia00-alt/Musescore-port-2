@@ -14,13 +14,17 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-set(PCH_INCLUDE "-include ${CMAKE_BINARY_DIR}/all.h")
+set(PCH_INCLUDE "-include ${CMAKE_CURRENT_SOURCE_DIR}/android_all.h")
 
 find_package(Qt5Core 5.15.2 REQUIRED)
 find_package(Qt5Gui 5.15.2 REQUIRED)
 find_package(Qt5Xml 5.15.2 REQUIRED)
 find_package(Qt5XmlPatterns 5.15.2 REQUIRED)
 find_package(Qt5Svg 5.15.2 REQUIRED)
+find_package(Qt5Widgets 5.15.2 REQUIRED)
+find_package(Qt5Network 5.15.2 REQUIRED)
+find_package(Qt5Concurrent 5.15.2 REQUIRED)
+find_package(Qt5PrintSupport 5.15.2 REQUIRED)
 
 # The upstream library CMake file expects these desktop-build helper macros.
 # Android uses normal compiler includes instead of the upstream desktop PCH.
@@ -61,6 +65,10 @@ target_link_libraries(libmscore PUBLIC
     Qt5::Xml
     Qt5::XmlPatterns
     Qt5::Svg
+    Qt5::Widgets
+    Qt5::Network
+    Qt5::Concurrent
+    Qt5::PrintSupport
 )
 
 message(STATUS "MuseScore 3.6.2 notation engine Android target configured")
