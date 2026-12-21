@@ -52,6 +52,6 @@ ANDROID_MIN_SDK_VERSION = 23
 ANDROID_TARGET_SDK_VERSION = 31
 ANDROID_PACKAGE_SOURCE_DIR = $$PWD/android
 
-QMAKE_CXXFLAGS += -include QtWidgets/QComboBox -include QtWidgets/QApplication -include QtGui/QTextCursor -include QtGui/QPainterPath -include QtCore/QFile -include QtCore/QFileInfo -include QtCore/QVariant -include QtCore/QQueue -include QtCore/QSet -include QtCore/QRectF -include QtCore/QXmlStreamReader -include QtCore/QTextStream -include QtGui/QPaintDevice -include QtGui/QPaintEngine -include QtGui/QPainter -include set -include array
+QMAKE_CXXFLAGS += -include QtWidgets/QComboBox -include QtWidgets/QApplication -include QtGui/QTextCursor -include QtGui/QPainterPath -include QtCore/QFile -include QtCore/QFileInfo -include QtCore/QVariant -include QtCore/QQueue -include QtCore/QSet -include QtCore/QRectF -include QtCore/QXmlStreamReader -include QtCore/QTextStream -include QtCore/QDir -include QtCore/QSettings -include QtCore/QStandardPaths -include QtGui/QPaintDevice -include QtGui/QPaintEngine -include QtGui/QPainter -include set -include array
 
 DEFINES += QT_DEPRECATED_WARNINGS
