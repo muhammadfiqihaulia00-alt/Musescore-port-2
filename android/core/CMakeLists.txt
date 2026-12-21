@@ -64,7 +64,21 @@ target_include_directories(libmscore PUBLIC
     "${CMAKE_BINARY_DIR}"
 )
 
-target_link_libraries(qzip PUBLIC Qt5::Core z)
+# QZip inherits the Android precompiled header, which includes the same Qt
+# module headers as libmscore. Link the imported targets so their include paths
+# are available while qzip.cpp is compiled.
+target_link_libraries(qzip PUBLIC
+    Qt5::Core
+    Qt5::Gui
+    Qt5::Widgets
+    Qt5::Xml
+    Qt5::XmlPatterns
+    Qt5::Svg
+    Qt5::Network
+    Qt5::Concurrent
+    Qt5::PrintSupport
+    z
+)
 
 target_link_libraries(libmscore PUBLIC
     global
