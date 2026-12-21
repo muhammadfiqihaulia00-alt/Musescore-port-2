@@ -21,6 +21,13 @@
 #include <QtConcurrent>
 #include <QtPrintSupport>
 
+#include <QComboBox>
+#include <QMap>
+#include <QSet>
+#include <QVariant>
+#include <QXmlStreamReader>
+#include <QXmlStreamWriter>
+
 #ifndef NDEBUG
 #define ABORTN(n) { static int k = 0; ++k; if (k == (n)) std::abort(); }
 #else
