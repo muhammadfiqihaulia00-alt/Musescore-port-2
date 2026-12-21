@@ -1,3 +1,5 @@
+#include "core/android_all.h"
+
 #include <QAction>
 #include <QApplication>
 #include <QFileDialog>
