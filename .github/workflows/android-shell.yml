@@ -77,9 +77,19 @@ jobs:
           "${QT_ROOT_DIR}/bin/qmake" "${GITHUB_WORKSPACE}/android/MuseScoreAndroid.pro" \
             -spec android-clang CONFIG+=debug
 
-      - name: Build and package debug APK
+      - name: Compile native Android library
         working-directory: build-android
-        run: make -j2 apk
+        run: make -j2
+
+      - name: Package debug APK with pinned Android platform
+        working-directory: build-android
+        run: |
+          "${QT_ROOT_DIR}/bin/androiddeployqt" \
+            --input "$PWD/android-MuseScoreAndroid-deployment-settings.json" \
+            --output "$PWD/android-build" \
+            --android-platform android-31 \
+            --gradle --verbose
+          test -s "$PWD/android-build/MuseScoreAndroid.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
