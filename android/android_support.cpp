@@ -1,7 +1,6 @@
 #include <QLoggingCategory>
 #include <QString>
 
-#include "libmscore/undo.h"
 
 namespace Ms {
 // The desktop application normally supplies this build revision symbol.
