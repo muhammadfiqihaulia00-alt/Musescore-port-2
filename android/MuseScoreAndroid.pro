@@ -1,4 +1,4 @@
-QT += widgets concurrent network printsupport xmlpatterns svg
+QT += widgets concurrent network printsupport xmlpatterns svg xml
 CONFIG += c++11
 TEMPLATE = app
 TARGET = MuseScoreAndroid
@@ -9,7 +9,8 @@ MUSESCORE_BUILD_DIR = $$PWD/../build-core
 
 INCLUDEPATH += \
     $$MUSESCORE_SOURCE_DIR \
-    $$MUSESCORE_SOURCE_DIR/global \
+    $MUSESCORE_SOURCE_DIR/global \
+    $MUSESCORE_SOURCE_DIR/libmscore \
     $$MUSESCORE_SOURCE_DIR/libmscore \
     $$MUSESCORE_SOURCE_DIR/thirdparty \
     $$MUSESCORE_SOURCE_DIR/thirdparty/dtl \
@@ -26,9 +27,17 @@ LIBS += \
     $$MUSESCORE_BUILD_DIR/thirdparty/freetype/libmscore_freetype.a
 
 RESOURCES += \
-    $$MUSESCORE_SOURCE_DIR/mscore/musescore.qrc \
-    $$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Leland.qrc \
-    $$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Bravura.qrc
+    $MUSESCORE_SOURCE_DIR/mscore/musescore.qrc \
+    $MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Leland.qrc \
+    $MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Edwin.qrc \
+    $MUSESCORE_SOURCE_DIR/mscore/musescorefonts-MScore.qrc \
+    $MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Gootville.qrc \
+    $MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Bravura.qrc \
+    $MUSESCORE_SOURCE_DIR/mscore/musescorefonts-MuseJazz.qrc \
+    $MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Campania.qrc \
+    $MUSESCORE_SOURCE_DIR/mscore/musescorefonts-FreeSerif.qrc \
+    $MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Free.qrc \
+    $MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Petaluma.qrc
 
 ANDROID_ABIS = arm64-v8a
 ANDROID_MIN_SDK_VERSION = 23
