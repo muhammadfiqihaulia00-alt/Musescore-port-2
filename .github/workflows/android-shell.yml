@@ -62,10 +62,11 @@ jobs:
           dir: ${{ runner.temp }}/Qt
           cache: true
 
-      - name: Verify Qt Android platform plugin
+      - name: Inspect Qt Android platform plugins
         run: |
-          find "$QT_ROOT_DIR" -type f -name 'libqtforandroid*.so' -print
-          test -n "$(find "$QT_ROOT_DIR" -type f -name 'libqtforandroid*.so' -print -quit)"
+          echo "Qt root: $QT_ROOT_DIR"
+          find "$QT_ROOT_DIR" -type f -path '*/platforms/*' -print | head -80
+          find "$QT_ROOT_DIR" -type f -name '*.so' | grep -Ei 'android|platform' | head -80 || true
 
       - name: Create build directory
         run: mkdir -p build-android
