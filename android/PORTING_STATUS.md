@@ -1,33 +1,36 @@
 # Android port status
 
-## Implemented in this branch
+## Verified build milestone
 
-- A Qt 5.15.2 Android qmake project targeting `arm64-v8a`.
-- A minimal Qt Widgets application shell with a scrollable score-preview canvas and zoom controls.
-- An Android manifest for the Qt activity.
-- A GitHub Actions workflow that installs the Android toolchain, builds the shell, packages a debug APK, and uploads it as a workflow artifact.
+- Qt 5.15.2 Android ARM64 toolchain installs successfully in GitHub Actions.
+- The Android Qt Widgets shell compiles with the pinned NDK 21.3.6528147.
+- Gradle packaging succeeds with Android platform 31.
+- A debug APK was produced and uploaded by workflow run 50849701825 as artifact musescore-android-shell-debug.
+- The APK is a build-validation shell only. It has not been device-tested in this workflow.
 
-This shell is a packaging and device-integration milestone only. It does not yet load or edit real MuseScore files and does not include the MuseScore notation engine.
+## What the current APK does not contain
 
-The first CI attempt stopped during Android SDK setup because the runner used JDK 11 while the current SDK command-line tools require JDK 17. The workflow has been updated to use JDK 17 for SDK installation, then switch to JDK 11 for the Qt 5.15.2 build tools. The corrected workflow still needs a fresh successful run.
+The shell does not yet load, edit, lay out, or play actual MuseScore documents. It contains a temporary staff preview and zoom controls. It is not the completed MuseScore Android port and should not be presented as such.
 
-## Source-tree findings from the supplied MuseScore 3.6.2 ZIP
+## Upstream source
 
-- Root `CMakeLists.txt` requires Qt through a custom `FindQt5.cmake` and sets a minimum Qt version of 5.8.
-- The default build enables several desktop-oriented features and audio backends: Qt WebEngine, JACK, PulseAudio, ALSA, PortAudio, and PortMidi.
-- The root build contains Unix packaging and library assumptions, including Linux desktop packaging and linking `rt`.
-- `mscore/CMakeLists.txt` builds a large desktop Qt Widgets application and an inspector plugin as a shared library.
-- The source contains a small number of `Q_OS_ANDROID` conditional sections, but no complete Android application target or Android build workflow.
-- The uploaded archive contains the source tree but not a ready-made Android Qt kit or the Android SDK/NDK.
+The source reference is MuseScore v3.6.2, pinned to commit 3224f342d12f4af8ea782e929c49f5ce85f97da6. The Android core workflow checks out this upstream revision into its build workspace.
 
-## Why the full application is not built by this workflow yet
+## Notation engine integration
 
-The upstream desktop CMake graph needs a dedicated Android platform path. The first integration work must separate reusable notation/model/rendering code from desktop-only windows, plugins, packaging, and audio drivers. The Qt shell is deliberately isolated so the Android toolchain can be validated before changing the upstream build graph.
+An isolated Android CMake target now attempts to compile the upstream global and libmscore libraries for arm64-v8a, separately from the desktop application. The first configure attempt exposed a Qt package-config lookup issue. The workflow now passes the Qt 5.15.2 CMake package directory explicitly; the corrected build is being tested.
 
-## Next engineering milestones
+## Remaining engineering milestones
 
-1. Confirm the shell APK builds in GitHub Actions and installs on an ARM64 Android device.
-2. Add a source-sync step for the exact MuseScore 3.6.2 revision, including submodule handling.
-3. Create an Android-specific CMake target for reusable notation/model code.
-4. Add score-file access and render a real `.mscz`/`.mscx` score.
-5. Port editing interactions and audio/MIDI services in separate stages.
+1. Compile the upstream notation/model engine for Android ARM64.
+2. Link the compiled engine into the Qt Android application.
+3. Add real .mscx and .mscz loading and saving.
+4. Connect MuseScore layout and engraving to the Android score canvas.
+5. Port note entry, editing, selection, playback, and MIDI/audio services.
+6. Test installation, file access, rendering, editing, and stability on a physical Android device.
+
+## Important limits
+
+- No claim of full port completion until the upstream engine is integrated and real score workflows pass tests.
+- Desktop audio backends (JACK, ALSA, PulseAudio, PortAudio) and desktop packaging are not enabled for Android.
+- Preserve GPL notices and audit third-party library, font, and sound-asset licenses before distribution.
