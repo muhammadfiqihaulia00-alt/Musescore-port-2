@@ -9,6 +9,8 @@
 
 This shell is a packaging and device-integration milestone only. It does not yet load or edit real MuseScore files and does not include the MuseScore notation engine.
 
+The first CI attempt stopped during Android SDK setup because the runner used JDK 11 while the current SDK command-line tools require JDK 17. The workflow has been updated to use JDK 17 for SDK installation, then switch to JDK 11 for the Qt 5.15.2 build tools. The corrected workflow still needs a fresh successful run.
+
 ## Source-tree findings from the supplied MuseScore 3.6.2 ZIP
 
 - Root `CMakeLists.txt` requires Qt through a custom `FindQt5.cmake` and sets a minimum Qt version of 5.8.
