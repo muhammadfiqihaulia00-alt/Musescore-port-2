@@ -47,7 +47,12 @@ add_custom_target(mops1)
 add_custom_target(mops2)
 
 add_subdirectory("${MUSESCORE_SOURCE_DIR}/thirdparty/freetype" "${CMAKE_BINARY_DIR}/thirdparty/freetype")
+
+set(MUSESCORE_FULL_PCH_INCLUDE "${PCH_INCLUDE}")
+set(PCH_INCLUDE "-include ${CMAKE_CURRENT_SOURCE_DIR}/android_qzip.h")
 add_subdirectory("${MUSESCORE_SOURCE_DIR}/thirdparty/qzip" "${CMAKE_BINARY_DIR}/thirdparty/qzip")
+set(PCH_INCLUDE "${MUSESCORE_FULL_PCH_INCLUDE}")
+
 add_subdirectory("${MUSESCORE_SOURCE_DIR}/global" "${CMAKE_BINARY_DIR}/global")
 add_subdirectory("${MUSESCORE_SOURCE_DIR}/libmscore" "${CMAKE_BINARY_DIR}/libmscore")
 
