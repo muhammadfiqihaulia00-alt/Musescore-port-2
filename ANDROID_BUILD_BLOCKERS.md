@@ -2,27 +2,30 @@
 
 This document records verified blockers from the supplied MuseScore 3.6.2 archive.
 
-## Missing Android project infrastructure
-The archive contains no Android application directory, AndroidManifest.xml, Gradle wrapper/build files, or Android deployment configuration. The only `.pro` file discovered is for the separate `bww2mxml` command-line utility.
+## Missing upstream Android infrastructure
+The archive contains no complete Android application target, Android manifest, or Android deployment workflow. The upstream build is centered on the desktop application.
 
 ## Desktop assumptions in the build
 - The root CMake file requires `qmake` and invokes the repository's custom Qt 5 finder.
 - Qt's configured module list includes desktop UI and tools such as Widgets, PrintSupport, OpenGL, Help, LinguistTools, and WebEngine (enabled by the default build option).
 - The default configuration enables desktop audio integrations including JACK, PulseAudio, ALSA, PortAudio, and PortMidi.
 - The existing top-level build configures desktop-specific source and dependency discovery. An Android toolchain alone will not make this target Android-compatible.
+- The main desktop UI target contains a large amount of desktop-specific UI and a shared inspector plugin target.
+
+## Work already added in this repository
+A separate Qt 5.15.2 qmake shell project targets Android ARM64, with a basic Qt Widgets score-preview screen and a GitHub Actions workflow to package a debug APK. It is deliberately separate from the upstream source so the toolchain can be validated without pretending that the full MuseScore desktop target is already Android-compatible.
 
 ## Immediate implementation sequence
-1. Create a separate Android app target and build pipeline; do not alter the desktop target as the first step.
-2. Pin a Qt 5 Android kit compatible with the codebase and a matching Android SDK/NDK/CMake combination.
-3. Start with a minimal Qt Android app that builds and launches on ARM64.
-4. Add a native bridge around the reusable MuseScore score model and layout/rendering code.
-5. Port file access and touch editing.
-6. Integrate audio and MIDI only after score display is stable.
+1. Get the shell workflow to produce an APK and test launch on an ARM64 Android device.
+2. Bring the exact MuseScore 3.6.2 source into the CI build workspace, including required submodules.
+3. Create an Android-specific CMake target for reusable notation/model code.
+4. Add score-file access and render a real `.mscz`/`.mscx` score.
+5. Port editing interactions and audio/MIDI services in separate stages.
 
 ## Do not do yet
-- Do not turn on WebEngine, printing, desktop audio backends, JACK, ALSA, or PulseAudio for Android without a specific supported implementation.
-- Do not add an arbitrary Gradle/NDK version and call it a working build.
-- Do not claim an APK exists until a CI build succeeds and a device launch test is recorded.
+- Do not enable WebEngine, printing, desktop audio backends, JACK, ALSA, or PulseAudio for Android without a supported implementation.
+- Do not add arbitrary Gradle/NDK versions and call them a working build.
+- Do not claim an APK exists until CI succeeds and a device launch test is recorded.
 
-## Device target
-Use Android ARM64 (`arm64-v8a`) as the first target unless a later device/build constraint requires otherwise.
+## First device target
+Android ARM64 (`arm64-v8a`).
