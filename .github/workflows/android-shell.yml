@@ -81,6 +81,10 @@ jobs:
         working-directory: build-android
         run: make -j2
 
+      - name: Install native library into Android package staging directory
+        working-directory: build-android
+        run: make INSTALL_ROOT="$PWD/android-build" install
+
       - name: Package debug APK with pinned Android platform
         working-directory: build-android
         run: |
