@@ -57,6 +57,7 @@ target_include_directories(libmscore PUBLIC
     "${MUSESCORE_SOURCE_DIR}/thirdparty/dtl"
     "${MUSESCORE_SOURCE_DIR}/thirdparty/freetype/include"
     "${CMAKE_BINARY_DIR}/thirdparty/freetype/include"
+    "${CMAKE_BINARY_DIR}/include"
     "${MUSESCORE_SOURCE_DIR}/awl"
     "${CMAKE_BINARY_DIR}"
 )
