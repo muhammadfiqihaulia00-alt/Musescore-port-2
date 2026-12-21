@@ -64,8 +64,8 @@ jobs:
 
       - name: Verify Qt Android platform plugin
         run: |
-          find "$QT_ROOT_DIR" -type f \\( -name 'libqtforandroid.so' -o -name 'libqtforandroidGL.so' \\) -print
-          test -n "$(find "$QT_ROOT_DIR" -type f \\( -name 'libqtforandroid.so' -o -name 'libqtforandroidGL.so' \\) -print -quit)"
+          find "$QT_ROOT_DIR" -type f -name 'libqtforandroid*.so' -print
+          test -n "$(find "$QT_ROOT_DIR" -type f -name 'libqtforandroid*.so' -print -quit)"
 
       - name: Create build directory
         run: mkdir -p build-android
