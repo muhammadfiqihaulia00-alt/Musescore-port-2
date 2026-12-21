@@ -47,6 +47,7 @@ add_custom_target(mops1)
 add_custom_target(mops2)
 
 add_subdirectory("${MUSESCORE_SOURCE_DIR}/thirdparty/freetype" "${CMAKE_BINARY_DIR}/thirdparty/freetype")
+add_subdirectory("${MUSESCORE_SOURCE_DIR}/thirdparty/qzip" "${CMAKE_BINARY_DIR}/thirdparty/qzip")
 add_subdirectory("${MUSESCORE_SOURCE_DIR}/global" "${CMAKE_BINARY_DIR}/global")
 add_subdirectory("${MUSESCORE_SOURCE_DIR}/libmscore" "${CMAKE_BINARY_DIR}/libmscore")
 
@@ -55,6 +56,7 @@ target_include_directories(libmscore PUBLIC
     "${MUSESCORE_SOURCE_DIR}/global"
     "${MUSESCORE_SOURCE_DIR}/thirdparty"
     "${MUSESCORE_SOURCE_DIR}/thirdparty/dtl"
+    "${MUSESCORE_SOURCE_DIR}/thirdparty/qzip"
     "${MUSESCORE_SOURCE_DIR}/thirdparty/freetype/include"
     "${CMAKE_BINARY_DIR}/thirdparty/freetype/include"
     "${CMAKE_BINARY_DIR}/include"
@@ -62,8 +64,11 @@ target_include_directories(libmscore PUBLIC
     "${CMAKE_BINARY_DIR}"
 )
 
+target_link_libraries(qzip PUBLIC Qt5::Core z)
+
 target_link_libraries(libmscore PUBLIC
     global
+    qzip
     mscore_freetype
     Qt5::Core
     Qt5::Gui
