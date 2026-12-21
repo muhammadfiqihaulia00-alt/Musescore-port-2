@@ -21,9 +21,11 @@ INCLUDEPATH += \
 SOURCES += main.cpp
 
 LIBS += \
-    $$MUSESCORE_BUILD_DIR/libmscore/liblibmscore.a \
-    $$MUSESCORE_BUILD_DIR/global/libglobal.a \
-    $$MUSESCORE_BUILD_DIR/thirdparty/freetype/libmscore_freetype.a
+    $MUSESCORE_BUILD_DIR/libmscore/liblibmscore.a \
+    $MUSESCORE_BUILD_DIR/thirdparty/qzip/libqzip.a \
+    $MUSESCORE_BUILD_DIR/global/libglobal.a \
+    $MUSESCORE_BUILD_DIR/thirdparty/freetype/libmscore_freetype.a \
+    -lz
 
 RESOURCES += \
     $$MUSESCORE_SOURCE_DIR/mscore/musescore.qrc \
