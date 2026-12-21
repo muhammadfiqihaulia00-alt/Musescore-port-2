@@ -12,9 +12,9 @@ INCLUDEPATH += \
     $$MUSESCORE_SOURCE_DIR/global \
     $$MUSESCORE_SOURCE_DIR/libmscore \
     $$MUSESCORE_SOURCE_DIR/thirdparty \
-    $MUSESCORE_SOURCE_DIR/thirdparty/dtl \
-    $MUSESCORE_SOURCE_DIR/thirdparty/qzip \
-    $MUSESCORE_SOURCE_DIR/thirdparty/freetype/include \
+    $$MUSESCORE_SOURCE_DIR/thirdparty/dtl \
+    $$MUSESCORE_SOURCE_DIR/thirdparty/qzip \
+    $$MUSESCORE_SOURCE_DIR/thirdparty/freetype/include \
     $$MUSESCORE_BUILD_DIR \
     $$MUSESCORE_BUILD_DIR/include \
     $$MUSESCORE_BUILD_DIR/thirdparty/freetype/include
@@ -22,10 +22,10 @@ INCLUDEPATH += \
 SOURCES += main.cpp
 
 LIBS += \
-    $MUSESCORE_BUILD_DIR/libmscore/liblibmscore.a \
-    $MUSESCORE_BUILD_DIR/thirdparty/qzip/libqzip.a \
-    $MUSESCORE_BUILD_DIR/global/libglobal.a \
-    $MUSESCORE_BUILD_DIR/thirdparty/freetype/libmscore_freetype.a \
+    $$MUSESCORE_BUILD_DIR/libmscore/liblibmscore.a \
+    $$MUSESCORE_BUILD_DIR/thirdparty/qzip/libqzip.a \
+    $$MUSESCORE_BUILD_DIR/global/libglobal.a \
+    $$MUSESCORE_BUILD_DIR/thirdparty/freetype/libmscore_freetype.a \
     -lz
 
 RESOURCES += \
