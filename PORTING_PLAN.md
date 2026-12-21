@@ -1,32 +1,33 @@
 # MuseScore 3.6.2 Android Port
 
 ## Goal
-Create an Android-native application based on the MuseScore 3.6.2 codebase, preserving the notation engine and score compatibility while adapting the desktop application experience for touch devices.
+Port the MuseScore 3.6.2 C++/Qt application to Android while preserving score compatibility and adapting the interface and platform services for touch devices.
 
-## Current status
-- [x] Confirm repository access and create `android-port/bootstrap`.
-- [ ] Inventory the exact 3.6.2 source archive and its third-party dependencies.
-- [ ] Identify Qt modules and desktop-only code that block Android builds.
-- [ ] Establish a reproducible Android build using a pinned Qt for Android, Android SDK, NDK, CMake, and Gradle toolchain.
-- [ ] Build a minimal Android application shell.
-- [ ] Integrate score loading, rendering, and page/continuous view.
-- [ ] Adapt touch interaction, selection, note entry, palettes, and dialogs.
-- [ ] Adapt audio playback, MIDI, file access, and permissions.
-- [ ] Add automated build checks and test on a physical Android device.
+## Verified starting point
+The supplied ZIP has 7,792 entries and expands to approximately 288.9 MB. It contains the MuseScore 3.6.2 CMake source tree, including the root build files, `mscore`, `libmscore`, and GPL license material. See [SOURCE_ASSESSMENT.md](SOURCE_ASSESSMENT.md).
 
-## Technical approach
-1. Keep upstream MuseScore sources isolated and document the exact upstream version/commit and local patches.
-2. Start with the smallest Android target: launch the app, open a score, and render it.
-3. Port features in layers rather than attempting to compile the full desktop application unchanged.
-4. Use Qt for Android only after confirming that the required Qt modules and dependencies are available for the chosen Android ABI.
-5. Keep Android-specific code in a dedicated platform layer and avoid modifying notation-engine behavior unless necessary.
-6. Produce signed release builds only after debug builds and device tests are stable.
+## Milestones
+- [x] Confirm GitHub write access and create `android-port/bootstrap`.
+- [x] Verify the uploaded source archive and inspect the root CMake/Qt configuration.
+- [x] Record the first Android porting assessment.
+- [ ] Inspect the full source tree for platform-specific APIs and build dependencies.
+- [ ] Select and pin a compatible Qt for Android release, Android SDK, NDK, CMake, and Gradle toolchain.
+- [ ] Create a dedicated Android build configuration and minimal application shell.
+- [ ] Build a debug APK that launches on a physical Android device.
+- [ ] Integrate score loading and notation rendering.
+- [ ] Adapt touch editing, note entry, palettes, and dialogs.
+- [ ] Integrate Android audio playback and MIDI input/output.
+- [ ] Add automated builds, device tests, and license notices.
 
-## Important constraints
-- The Windows MSI is an installer and is not a source input for the Android port.
-- The source archive must be inspected before selecting build flags or claiming compatibility.
-- This is a substantial native port, not a direct conversion of the Windows executable.
-- Preserve MuseScore and third-party license notices. Review the source tree's license files before redistribution.
+## Engineering approach
+1. Reuse the notation model/layout code where possible; do not attempt to compile the desktop target unchanged.
+2. Keep Android platform code and patches isolated from upstream source.
+3. Begin with launch + open score + render. Add editing and playback in separate stages.
+4. Pin dependencies only after checking the source's actual requirements and Android support.
+5. Keep a reproducible CI build so source compilation can happen remotely; the user should not need a PC.
 
-## Initial target
-A debug APK that launches on Android and can open and display a MusicXML or MuseScore score. Editing and playback follow as separate milestones.
+## Important facts
+- The Windows MSI is not used to produce an Android app.
+- The existing CMake setup requires Qt 5 and enables desktop-oriented modules/backends by default; it has no Android-specific build path in the inspected root files.
+- No APK has been built yet.
+- Preserve MuseScore's GPLv2 notices and the licenses of all bundled third-party components before redistribution.
