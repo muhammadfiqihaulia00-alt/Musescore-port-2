@@ -2,7 +2,6 @@
 #include <QString>
 
 #include "libmscore/undo.h"
-#include "mscore/musescore.h"
 
 namespace Ms {
 // The desktop application normally supplies this build revision symbol.
