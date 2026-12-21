@@ -10,14 +10,6 @@ on:
       - "android/main.cpp"
       - "android/android/**"
       - ".github/workflows/android-shell.yml"
-  pull_request:
-    paths:
-      - "android/MuseScoreAndroid.pro"
-      - "android/main.cpp"
-      - "android/android/**"
-      - ".github/workflows/android-shell.yml"
-
-permissions:
   contents: read
 
 concurrency:
