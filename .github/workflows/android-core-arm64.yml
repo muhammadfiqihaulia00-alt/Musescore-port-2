@@ -71,6 +71,10 @@ jobs:
           dir: ${{ runner.temp }}/Qt
           cache: true
 
+      - name: Locate Qt CMake package files
+        run: |
+          find "$QT_ROOT_DIR" -type f \( -name 'Qt5Config.cmake' -o -name 'Qt5CoreConfig.cmake' -o -name 'Qt5GuiConfig.cmake' \) -print | sort
+
       - name: Configure MuseScore notation core for Android ARM64
         run: |
           cmake -S android/core -B build-core \
@@ -80,7 +84,8 @@ jobs:
             -DANDROID_STL=c++_shared \
             -DMUSESCORE_SOURCE_DIR="$GITHUB_WORKSPACE/upstream/MuseScore" \
             -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
-            -DQt5_DIR="$QT_ROOT_DIR/lib/cmake" \
+            -DQt5_DIR="$QT_ROOT_DIR/lib/cmake/Qt5" \
+            -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH \
             -DCMAKE_BUILD_TYPE=Release
 
       - name: Compile the upstream notation engine
