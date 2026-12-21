@@ -11,6 +11,7 @@
 #include <QStatusBar>
 #include <QToolBar>
 #include <QtMath>
+#include <QtMath>
 
 #include "mscore.h"
 #include "musescoreCore.h"
