@@ -48,8 +48,8 @@ jobs:
           cache: true
 
       - name: Configure Qt Android project
+        working-directory: build-android
         run: |
-          mkdir -p build-android
           "${QT_ROOT_DIR}/bin/qmake" "${GITHUB_WORKSPACE}/android/MuseScoreAndroid.pro" \
             -spec android-clang CONFIG+=debug
 
