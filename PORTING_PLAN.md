@@ -10,10 +10,12 @@ The supplied ZIP has 7,792 entries and expands to approximately 288.9 MB. It con
 - [x] Confirm GitHub write access and create `android-port/bootstrap`.
 - [x] Verify the uploaded source archive and inspect the root CMake/Qt configuration.
 - [x] Record the first Android porting assessment.
-- [ ] Inspect the full source tree for platform-specific APIs and build dependencies.
+- [x] Inspect the root and main UI CMake files for platform-specific build assumptions.
+- [ ] Continue source-wide audit of platform-specific APIs and build dependencies.
 - [ ] Select and pin a compatible Qt for Android release, Android SDK, NDK, CMake, and Gradle toolchain.
-- [ ] Create a dedicated Android build configuration and minimal application shell.
-- [ ] Build a debug APK that launches on a physical Android device.
+- [x] Create a separate Qt 5.15.2 Android ARM64 shell project and minimal application screen.
+- [x] Add a GitHub Actions workflow to compile and package a debug APK.
+- [ ] Confirm the CI APK build succeeds and launches on a physical Android device.
 - [ ] Integrate score loading and notation rendering.
 - [ ] Adapt touch editing, note entry, palettes, and dialogs.
 - [ ] Integrate Android audio playback and MIDI input/output.
@@ -28,6 +30,7 @@ The supplied ZIP has 7,792 entries and expands to approximately 288.9 MB. It con
 
 ## Important facts
 - The Windows MSI is not used to produce an Android app.
+- The current Android shell is separate from MuseScore's source; it is not yet the full score editor.
 - The existing CMake setup requires Qt 5 and enables desktop-oriented modules/backends by default; it has no Android-specific build path in the inspected root files.
 - No APK has been built yet.
 - Preserve MuseScore's GPLv2 notices and the licenses of all bundled third-party components before redistribution.
