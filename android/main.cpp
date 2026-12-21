@@ -1,31 +1,70 @@
 #include <QAction>
-#include <QBrush>
-#include <QColor>
-#include <QGraphicsEllipseItem>
-#include <QGraphicsLineItem>
-#include <QGraphicsScene>
-#include <QGraphicsTextItem>
-#include <QGraphicsView>
-#include <QMainWindow>
-#include <QPainter>
-#include <QPen>
-#include <QToolBar>
 #include <QApplication>
+#include <QFileDialog>
+#include <QGraphicsPixmapItem>
+#include <QGraphicsScene>
+#include <QGraphicsView>
+#include <QImage>
+#include <QMainWindow>
+#include <QMessageBox>
+#include <QPainter>
+#include <QStatusBar>
+#include <QToolBar>
 
-class ScorePreview final : public QGraphicsView
+#include "mscore.h"
+#include "musescoreCore.h"
+#include "page.h"
+#include "score.h"
+
+namespace Ms {
+QString mscoreGlobalShare = QStringLiteral(":/");
+}
+
+class ScoreCanvas final : public QGraphicsView
 {
 public:
-    explicit ScorePreview(QWidget *parent = nullptr)
-        : QGraphicsView(parent), scene_(new QGraphicsScene(this))
+    explicit ScoreCanvas(Ms::MuseScoreCore *core, QWidget *parent = nullptr)
+        : QGraphicsView(parent), core_(core), scene_(new QGraphicsScene(this))
     {
         setScene(scene_);
         setRenderHint(QPainter::Antialiasing, true);
+        setRenderHint(QPainter::TextAntialiasing, true);
         setDragMode(QGraphicsView::ScrollHandDrag);
         setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
         setResizeAnchor(QGraphicsView::AnchorViewCenter);
-        setBackgroundBrush(QColor("#fafafa"));
+        setBackgroundBrush(QColor("#d8dadd"));
         setMinimumSize(320, 240);
-        drawStarterScore();
+        setViewportUpdateMode(QGraphicsView::BoundingRectViewportUpdate);
+    }
+
+    bool loadScore(const QString &path, QString *errorMessage = nullptr)
+    {
+        auto *candidate = new Ms::MasterScore(Ms::MScore::defaultStyle());
+        const Ms::Score::FileError result = candidate->loadMsc(path, false);
+        if (result != Ms::Score::FileError::FILE_NO_ERROR) {
+            delete candidate;
+            if (errorMessage) {
+                *errorMessage = QStringLiteral("MuseScore could not open this score (error %1).")
+                    .arg(static_cast<int>(result));
+            }
+            return false;
+        }
+
+        candidate->doLayout();
+        if (candidate->pages().isEmpty()) {
+            delete candidate;
+            if (errorMessage)
+                *errorMessage = QStringLiteral("The score loaded, but MuseScore produced no pages.");
+            return false;
+        }
+
+        if (score_)
+            delete score_;
+        score_ = candidate;
+        core_->setCurrentScore(score_);
+        core_->appendScore(score_);
+        renderPages();
+        return true;
     }
 
     void zoomBy(qreal factor)
@@ -33,90 +72,112 @@ public:
         scale(factor, factor);
     }
 
-private:
-    void drawStarterScore()
+    void fitScore()
     {
-        scene_->setSceneRect(0, 0, 920, 560);
-
-        auto *heading = scene_->addText(
-            QStringLiteral("MuseScore Android — porting preview"));
-        heading->setDefaultTextColor(QColor("#202124"));
-        heading->setPos(36, 24);
-        QFont headingFont = heading->font();
-        headingFont.setPointSize(18);
-        headingFont.setBold(true);
-        heading->setFont(headingFont);
-
-        auto *hint = scene_->addText(
-            QStringLiteral("The notation engine is not connected yet. This is the Android UI shell."));
-        hint->setDefaultTextColor(QColor("#5f6368"));
-        hint->setPos(38, 62);
-
-        const qreal left = 70;
-        const qreal right = 850;
-        const qreal top = 190;
-        const qreal spacing = 16;
-        QPen staffPen(QColor("#30343b"));
-        staffPen.setWidthF(1.4);
-
-        for (int line = 0; line < 5; ++line) {
-            const qreal y = top + line * spacing;
-            scene_->addLine(left, y, right, y, staffPen);
-        }
-
-        scene_->addLine(left, top - 8, left, top + 4 * spacing + 8, staffPen);
-        scene_->addLine(340, top - 8, 340, top + 4 * spacing + 8, staffPen);
-        scene_->addLine(right, top - 8, right, top + 4 * spacing + 8, staffPen);
-
-        const qreal noteX[] = {150, 205, 260, 390, 445, 500, 555, 650, 705, 760};
-        const int noteStep[] = {4, 3, 2, 1, 0, 2, 4, 3, 1, 0};
-        QPen notePen(QColor("#202124"));
-        QBrush noteBrush(QColor("#202124"));
-
-        for (int i = 0; i < 10; ++i) {
-            const qreal x = noteX[i];
-            const qreal y = top + 4 * spacing - noteStep[i] * (spacing / 2.0);
-            auto *head = scene_->addEllipse(x, y - 5, 17, 11, notePen, noteBrush);
-            head->setRotation(-18);
-            scene_->addLine(x + 14, y, x + 14, y - 48, notePen);
-        }
-
-        auto *footer = scene_->addText(
-            QStringLiteral("Next: connect MuseScore 3.6.2 score loading and rendering."));
-        footer->setDefaultTextColor(QColor("#5f6368"));
-        footer->setPos(38, 330);
+        if (!scene_->items().isEmpty())
+            fitInView(scene_->sceneRect(), Qt::KeepAspectRatio);
     }
 
-    QGraphicsScene *scene_;
+private:
+    void renderPages()
+    {
+        scene_->clear();
+        qreal y = 24.0;
+        const qreal renderScale = 1.7;
+        qreal maxWidth = 0.0;
+
+        for (Ms::Page *page : score_->pages()) {
+            const QRectF bounds = page->bbox();
+            if (bounds.isEmpty())
+                continue;
+
+            const QSize imageSize(
+                qMax(1, qCeil(bounds.width() * renderScale)),
+                qMax(1, qCeil(bounds.height() * renderScale)));
+
+            QImage image(imageSize, QImage::Format_ARGB32_Premultiplied);
+            image.fill(Qt::white);
+
+            QPainter painter(&image);
+            painter.setRenderHint(QPainter::Antialiasing, true);
+            painter.setRenderHint(QPainter::TextAntialiasing, true);
+            painter.scale(renderScale, renderScale);
+            painter.translate(-bounds.topLeft());
+            page->draw(&painter);
+            painter.end();
+
+            QGraphicsPixmapItem *item = scene_->addPixmap(QPixmap::fromImage(image));
+            item->setPos(24.0, y);
+            y += image.height() + 28.0;
+            maxWidth = qMax(maxWidth, static_cast<qreal>(image.width()));
+        }
+
+        scene_->setSceneRect(0.0, 0.0, maxWidth + 48.0, y + 24.0);
+        fitScore();
+    }
+
+    Ms::MuseScoreCore *core_ = nullptr;
+    QGraphicsScene *scene_ = nullptr;
+    Ms::MasterScore *score_ = nullptr;
 };
 
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
+    app.setApplicationName(QStringLiteral("MuseScore Android"));
+
+    Ms::MuseScoreCore core;
+    Ms::MScore::init();
+    Ms::MScore::pixelRatio = 1.0;
+    Ms::MScore::readDefaultStyle(QStringLiteral(":/styles/Leland.mss"));
 
     QMainWindow window;
     window.setWindowTitle(QStringLiteral("MuseScore Android"));
     window.resize(960, 640);
 
-    auto *view = new ScorePreview(&window);
+    auto *view = new ScoreCanvas(&core, &window);
     window.setCentralWidget(view);
 
-    auto *toolbar = window.addToolBar(QStringLiteral("View"));
+    auto *toolbar = window.addToolBar(QStringLiteral("Score"));
     toolbar->setMovable(false);
 
+    QAction *openAction = toolbar->addAction(QStringLiteral("Open"));
     QAction *zoomIn = toolbar->addAction(QStringLiteral("Zoom +"));
     QAction *zoomOut = toolbar->addAction(QStringLiteral("Zoom −"));
     QAction *fit = toolbar->addAction(QStringLiteral("Fit"));
 
-    QObject::connect(zoomIn, &QAction::triggered, [&view]() {
+    QObject::connect(openAction, &QAction::triggered, [&window, view]() {
+        const QString path = QFileDialog::getOpenFileName(
+            &window,
+            QStringLiteral("Open MuseScore file"),
+            QString(),
+            QStringLiteral("MuseScore files (*.mscx *.mscz)"));
+        if (path.isEmpty())
+            return;
+
+        QString error;
+        if (!view->loadScore(path, &error))
+            QMessageBox::warning(&window, QStringLiteral("Open score"), error);
+        else
+            window.statusBar()->showMessage(path, 5000);
+    });
+
+    QObject::connect(zoomIn, &QAction::triggered, [view]() {
         view->zoomBy(1.2);
     });
-    QObject::connect(zoomOut, &QAction::triggered, [&view]() {
+    QObject::connect(zoomOut, &QAction::triggered, [view]() {
         view->zoomBy(1.0 / 1.2);
     });
-    QObject::connect(fit, &QAction::triggered, [&view]() {
-        view->fitInView(view->sceneRect(), Qt::KeepAspectRatio);
+    QObject::connect(fit, &QAction::triggered, [view]() {
+        view->fitScore();
     });
+
+    QString error;
+    if (!view->loadScore(QStringLiteral(":/data/std_sample.mscx"), &error)) {
+        QMessageBox::critical(&window, QStringLiteral("MuseScore core"), error);
+    } else {
+        window.statusBar()->showMessage(QStringLiteral("MuseScore 3.6.2 notation engine connected"));
+    }
 
     window.show();
     return app.exec();
