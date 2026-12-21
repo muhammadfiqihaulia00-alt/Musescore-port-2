@@ -16,7 +16,11 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(PCH_INCLUDE "")
 
-find_package(Qt5 5.15.2 REQUIRED COMPONENTS Core Gui Xml XmlPatterns Svg)
+find_package(Qt5Core 5.15.2 REQUIRED)
+find_package(Qt5Gui 5.15.2 REQUIRED)
+find_package(Qt5Xml 5.15.2 REQUIRED)
+find_package(Qt5XmlPatterns 5.15.2 REQUIRED)
+find_package(Qt5Svg 5.15.2 REQUIRED)
 
 # The upstream library CMake file expects these desktop-build helper macros.
 # Android uses normal compiler includes instead of the upstream desktop PCH.
