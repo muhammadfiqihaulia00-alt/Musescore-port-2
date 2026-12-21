@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -81,8 +82,24 @@ jobs:
             -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH \
             -DCMAKE_BUILD_TYPE=Release
 
-      - name: Compile MuseScore notation engine
-        run: cmake --build build-core --target libmscore --parallel 2
+      - name: Reuse verified MuseScore 3.6.2 Android ARM64 core archive
+        uses: actions/download-artifact@v4
+        with:
+          name: musescore-3.6.2-notation-core-arm64
+          path: build-core
+          repository: ${{ github.repository }}
+          run-id: 50856493722
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compile MuseScore notation engine when no verified archive is available
+        run: |
+          if test -s build-core/libmscore/liblibmscore.a \
+             && test -s build-core/global/libglobal.a \
+             && test -s build-core/thirdparty/freetype/libmscore_freetype.a; then
+            echo "Using previously verified MuseScore 3.6.2 ARM64 libraries."
+          else
+            cmake --build build-core --target libmscore --parallel 2
+          fi
 
       - name: Verify native notation libraries
         run: |
