@@ -1,0 +1,62 @@
+cmake_minimum_required(VERSION 3.16)
+project(MuseScoreAndroidCore LANGUAGES C CXX)
+
+if(NOT DEFINED MUSESCORE_SOURCE_DIR)
+    message(FATAL_ERROR "MUSESCORE_SOURCE_DIR must point to the pinned MuseScore 3.6.2 source tree")
+endif()
+
+set(MUSESCORE_SOURCE_DIR "${MUSESCORE_SOURCE_DIR}" CACHE PATH "MuseScore 3.6.2 source tree")
+set(PROJECT_SOURCE_DIR "${MUSESCORE_SOURCE_DIR}")
+set(PROJECT_BINARY_DIR "${CMAKE_BINARY_DIR}")
+
+set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_INCLUDE_CURRENT_DIR ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(PCH_INCLUDE "")
+
+find_package(Qt5 5.15.2 REQUIRED COMPONENTS Core Gui Xml XmlPatterns Svg)
+
+# The upstream library CMake file expects these desktop-build helper macros.
+# Android uses normal compiler includes instead of the upstream desktop PCH.
+macro(xcode_pch target header)
+endmacro()
+macro(vstudio_pch target)
+endmacro()
+
+configure_file(
+    "${MUSESCORE_SOURCE_DIR}/build/config.h.in"
+    "${CMAKE_BINARY_DIR}/config.h"
+)
+configure_file(
+    "${MUSESCORE_SOURCE_DIR}/all.h"
+    "${CMAKE_BINARY_DIR}/all.h"
+    COPYONLY
+)
+
+add_custom_target(mops1)
+add_custom_target(mops2)
+
+add_subdirectory("${MUSESCORE_SOURCE_DIR}/global" "${CMAKE_BINARY_DIR}/global")
+add_subdirectory("${MUSESCORE_SOURCE_DIR}/libmscore" "${CMAKE_BINARY_DIR}/libmscore")
+
+target_include_directories(libmscore PUBLIC
+    "${MUSESCORE_SOURCE_DIR}"
+    "${MUSESCORE_SOURCE_DIR}/global"
+    "${MUSESCORE_SOURCE_DIR}/thirdparty"
+    "${MUSESCORE_SOURCE_DIR}/thirdparty/dtl"
+    "${MUSESCORE_SOURCE_DIR}/awl"
+    "${CMAKE_BINARY_DIR}"
+)
+
+target_link_libraries(libmscore PUBLIC
+    global
+    Qt5::Core
+    Qt5::Gui
+    Qt5::Xml
+    Qt5::XmlPatterns
+    Qt5::Svg
+)
+
+message(STATUS "MuseScore 3.6.2 notation engine Android target configured")
