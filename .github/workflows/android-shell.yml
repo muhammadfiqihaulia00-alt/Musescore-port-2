@@ -1,0 +1,75 @@
+name: Android shell build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "android-port/**"
+    paths:
+      - "android/**"
+      - ".github/workflows/android-shell.yml"
+  pull_request:
+    paths:
+      - "android/**"
+      - ".github/workflows/android-shell.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-arm64:
+    name: Build Qt Android ARM64 debug APK
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-31 build-tools;31.0.0 ndk;21.3.6528147"
+
+      - name: Install Qt 5.15.2 for Android
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "5.15.2"
+          host: linux
+          target: android
+          arch: android
+          dir: ${{ runner.temp }}/Qt
+          cache: true
+
+      - name: Configure Qt Android project
+        run: |
+          mkdir -p build-android
+          "${QT_ROOT_DIR}/bin/qmake" "${GITHUB_WORKSPACE}/android/MuseScoreAndroid.pro" \
+            -spec android-clang CONFIG+=debug
+
+      - name: Compile Android native library
+        working-directory: build-android
+        run: make -j2
+
+      - name: Package debug APK
+        run: |
+          "${QT_ROOT_DIR}/bin/androiddeployqt" \
+            --input "${GITHUB_WORKSPACE}/build-android/MuseScoreAndroid-deployment-settings.json" \
+            --output "${GITHUB_WORKSPACE}/build-android/android-build" \
+            --android-platform android-31 \
+            --jdk "${JAVA_HOME}" \
+            --gradle
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: musescore-android-shell-debug
+          path: build-android/android-build/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
