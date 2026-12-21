@@ -1,0 +1,126 @@
+name: MuseScore Android ARM64 integrated app
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "android-port/**"
+    paths:
+      - "android/**"
+      - ".github/workflows/android-full-arm64.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-integrated-app:
+    name: Build MuseScore 3.6.2 Android ARM64 application
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out Android port
+        uses: actions/checkout@v4
+
+      - name: Check out pinned MuseScore 3.6.2 source
+        uses: actions/checkout@v4
+        with:
+          repository: musescore/MuseScore
+          ref: v3.6.2
+          path: upstream/MuseScore
+          fetch-depth: 1
+          submodules: false
+
+      - name: Set up Java for Android SDK tools
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK and pinned NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-31 build-tools;31.0.0 ndk;21.3.6528147"
+
+      - name: Select the NDK version supported by Qt 5.15.2
+        run: |
+          echo "ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/21.3.6528147" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/21.3.6528147" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK=$ANDROID_SDK_ROOT/ndk/21.3.6528147" >> "$GITHUB_ENV"
+          test -x "$ANDROID_SDK_ROOT/ndk/21.3.6528147/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readobj"
+
+      - name: Set up Java for Qt 5.15.2 Gradle tooling
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+
+      - name: Install Qt 5.15.2 for Android
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "5.15.2"
+          host: linux
+          target: android
+          arch: android
+          dir: ${{ runner.temp }}/Qt
+          cache: true
+
+      - name: Configure MuseScore notation engine for Android ARM64
+        run: |
+          cmake -S android/core -B build-core \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-23 \
+            -DANDROID_STL=c++_shared \
+            -DMUSESCORE_SOURCE_DIR="$GITHUB_WORKSPACE/upstream/MuseScore" \
+            -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
+            -DQt5_DIR="$QT_ROOT_DIR/lib/cmake/Qt5" \
+            -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH \
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compile MuseScore notation engine
+        run: cmake --build build-core --target libmscore --parallel 2
+
+      - name: Verify native notation libraries
+        run: |
+          test -s build-core/libmscore/liblibmscore.a
+          test -s build-core/global/libglobal.a
+          test -s build-core/thirdparty/freetype/libmscore_freetype.a
+          file build-core/libmscore/liblibmscore.a
+
+      - name: Configure Android application against the real notation engine
+        run: |
+          mkdir -p build-app
+          cd build-app
+          "$QT_ROOT_DIR/bin/qmake" "$GITHUB_WORKSPACE/android/MuseScoreAndroid.pro" \
+            -spec android-clang CONFIG+=release
+
+      - name: Compile and link MuseScore Android application
+        working-directory: build-app
+        run: make -j2
+
+      - name: Stage Android application files
+        working-directory: build-app
+        run: make INSTALL_ROOT="$PWD/android-build" install
+
+      - name: Package integrated Android APK
+        working-directory: build-app
+        run: |
+          "$QT_ROOT_DIR/bin/androiddeployqt" \
+            --input "$PWD/android-MuseScoreAndroid-deployment-settings.json" \
+            --output "$PWD/android-build" \
+            --android-platform android-31 \
+            --gradle --verbose
+          find "$PWD/android-build" -type f -name '*.apk' -print
+          test -n "$(find "$PWD/android-build" -type f -name '*.apk' -print -quit)"
+
+      - name: Upload integrated MuseScore Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: musescore-3.6.2-android-arm64-integrated
+          path: build-app/android-build/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
