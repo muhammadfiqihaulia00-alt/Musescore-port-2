@@ -100,5 +100,6 @@ jobs:
             build-core/libmscore/*.a
             build-core/global/*.a
             build-core/thirdparty/freetype/*.a
+            build-core/thirdparty/qzip/*.a
           if-no-files-found: error
           retention-days: 14
