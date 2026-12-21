@@ -93,12 +93,12 @@ jobs:
             --output "$PWD/android-build" \
             --android-platform android-31 \
             --gradle --verbose
-          test -s "$PWD/android-build/MuseScoreAndroid.apk"
+          test -s "$PWD/android-build/build/outputs/apk/debug/android-build-debug.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: musescore-android-shell-debug
-          path: build-android/android-build/**/*.apk
+          path: build-android/android-build/build/outputs/apk/debug/android-build-debug.apk
           if-no-files-found: error
           retention-days: 14
