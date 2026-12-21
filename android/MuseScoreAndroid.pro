@@ -14,12 +14,18 @@ INCLUDEPATH += \
     $$MUSESCORE_SOURCE_DIR/thirdparty \
     $$MUSESCORE_SOURCE_DIR/thirdparty/dtl \
     $$MUSESCORE_SOURCE_DIR/thirdparty/qzip \
-    $$MUSESCORE_SOURCE_DIR/thirdparty/freetype/include \
+    $MUSESCORE_SOURCE_DIR/thirdparty/freetype/include \
+    $MUSESCORE_SOURCE_DIR/audio/midi \
+    $MUSESCORE_SOURCE_DIR/mscore \
     $$MUSESCORE_BUILD_DIR \
     $$MUSESCORE_BUILD_DIR/include \
     $$MUSESCORE_BUILD_DIR/thirdparty/freetype/include
 
-SOURCES += main.cpp
+SOURCES += \
+    main.cpp \
+    android_support.cpp \
+    $MUSESCORE_SOURCE_DIR/audio/midi/event.cpp \
+    $MUSESCORE_SOURCE_DIR/mscore/preferences.cpp
 
 LIBS += \
     $$MUSESCORE_BUILD_DIR/libmscore/liblibmscore.a \
