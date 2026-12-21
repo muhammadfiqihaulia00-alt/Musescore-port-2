@@ -2,14 +2,6 @@ name: Android shell build
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - "android-port/**"
-    paths:
-      - "android/MuseScoreAndroid.pro"
-      - "android/main.cpp"
-      - "android/android/**"
-      - ".github/workflows/android-shell.yml"
 
 permissions:
   contents: read
