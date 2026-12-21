@@ -10,6 +10,7 @@
 #include <QPainter>
 #include <QStatusBar>
 #include <QToolBar>
+#include <QtMath>
 
 #include "mscore.h"
 #include "musescoreCore.h"
@@ -58,8 +59,10 @@ public:
             return false;
         }
 
-        if (score_)
+        if (score_) {
+            core_->scores().removeAll(score_);
             delete score_;
+        }
         score_ = candidate;
         core_->setCurrentScore(score_);
         core_->appendScore(score_);
@@ -180,5 +183,6 @@ int main(int argc, char *argv[])
     }
 
     window.show();
+    view->fitScore();
     return app.exec();
 }
