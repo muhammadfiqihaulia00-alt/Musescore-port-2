@@ -12,6 +12,15 @@
 #include <QPainter>
 #include <QStatusBar>
 #include <QToolBar>
+#include <QComboBox>
+#include <QSet>
+#include <QVariant>
+#include <QXmlStreamReader>
+#include <QXmlStreamWriter>
+#include <QtWidgets>
+#include <QtXml>
+#include <array>
+#include <set>
 #include <QtMath>
 
 #include "mscore.h"
