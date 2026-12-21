@@ -8,18 +8,18 @@ MUSESCORE_SOURCE_DIR = $$PWD/../upstream/MuseScore
 MUSESCORE_BUILD_DIR = $$PWD/../build-core
 
 INCLUDEPATH += \
-    $$$MUSESCORE_SOURCE_DIR \
-    $$$MUSESCORE_SOURCE_DIR/global \
-    $$$MUSESCORE_SOURCE_DIR/libmscore \
-    $$$MUSESCORE_SOURCE_DIR/thirdparty \
-    $$$MUSESCORE_SOURCE_DIR/thirdparty/dtl \
-    $$$MUSESCORE_SOURCE_DIR/thirdparty/qzip \
+    $$MUSESCORE_SOURCE_DIR \
+    $$MUSESCORE_SOURCE_DIR/global \
+    $$MUSESCORE_SOURCE_DIR/libmscore \
+    $$MUSESCORE_SOURCE_DIR/thirdparty \
+    $$MUSESCORE_SOURCE_DIR/thirdparty/dtl \
+    $$MUSESCORE_SOURCE_DIR/thirdparty/qzip \
     $$MUSESCORE_SOURCE_DIR/thirdparty/freetype/include \
     $$MUSESCORE_SOURCE_DIR/audio/midi \
     $$MUSESCORE_SOURCE_DIR/mscore \
-    $$$MUSESCORE_BUILD_DIR \
-    $$$MUSESCORE_BUILD_DIR/include \
-    $$$MUSESCORE_BUILD_DIR/thirdparty/freetype/include
+    $$MUSESCORE_BUILD_DIR \
+    $$MUSESCORE_BUILD_DIR/include \
+    $$MUSESCORE_BUILD_DIR/thirdparty/freetype/include
 
 SOURCES += \
     main.cpp \
@@ -28,24 +28,24 @@ SOURCES += \
     $$MUSESCORE_SOURCE_DIR/mscore/preferences.cpp
 
 LIBS += \
-    $$$MUSESCORE_BUILD_DIR/libmscore/liblibmscore.a \
-    $$$MUSESCORE_BUILD_DIR/thirdparty/qzip/libqzip.a \
-    $$$MUSESCORE_BUILD_DIR/global/libglobal.a \
-    $$$MUSESCORE_BUILD_DIR/thirdparty/freetype/libmscore_freetype.a \
+    $$MUSESCORE_BUILD_DIR/libmscore/liblibmscore.a \
+    $$MUSESCORE_BUILD_DIR/thirdparty/qzip/libqzip.a \
+    $$MUSESCORE_BUILD_DIR/global/libglobal.a \
+    $$MUSESCORE_BUILD_DIR/thirdparty/freetype/libmscore_freetype.a \
     -lz
 
 RESOURCES += \
-    $$$MUSESCORE_SOURCE_DIR/mscore/musescore.qrc \
-    $$$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Leland.qrc \
-    $$$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Edwin.qrc \
-    $$$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-MScore.qrc \
-    $$$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Gootville.qrc \
-    $$$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Bravura.qrc \
-    $$$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-MuseJazz.qrc \
-    $$$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Campania.qrc \
-    $$$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-FreeSerif.qrc \
-    $$$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Free.qrc \
-    $$$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Petaluma.qrc
+    $$MUSESCORE_SOURCE_DIR/mscore/musescore.qrc \
+    $$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Leland.qrc \
+    $$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Edwin.qrc \
+    $$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-MScore.qrc \
+    $$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Gootville.qrc \
+    $$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Bravura.qrc \
+    $$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-MuseJazz.qrc \
+    $$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Campania.qrc \
+    $$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-FreeSerif.qrc \
+    $$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Free.qrc \
+    $$MUSESCORE_SOURCE_DIR/mscore/musescorefonts-Petaluma.qrc
 
 ANDROID_ABIS = arm64-v8a
 ANDROID_MIN_SDK_VERSION = 23
