@@ -37,8 +37,7 @@ jobs:
         with:
           packages: "platform-tools platforms;android-31 build-tools;31.0.0 ndk;21.3.6528147"
 
-      # Qt 5.15.2's Android Gradle tooling is kept on JDK 11.
-      - name: Set up Java for Qt 5.15.2
+      - name: Set up Java for Qt 5.15.2 Gradle tooling
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -50,9 +49,13 @@ jobs:
           version: "5.15.2"
           host: linux
           target: android
+          # Qt 5.14–5.15 provides the Android multi-ABI package under "android".
           arch: android
           dir: ${{ runner.temp }}/Qt
           cache: true
+
+      - name: Create build directory
+        run: mkdir -p build-android
 
       - name: Configure Qt Android project
         working-directory: build-android
@@ -60,18 +63,9 @@ jobs:
           "${QT_ROOT_DIR}/bin/qmake" "${GITHUB_WORKSPACE}/android/MuseScoreAndroid.pro" \
             -spec android-clang CONFIG+=debug
 
-      - name: Compile Android native library
+      - name: Build and package debug APK
         working-directory: build-android
-        run: make -j2
-
-      - name: Package debug APK
-        run: |
-          "${QT_ROOT_DIR}/bin/androiddeployqt" \
-            --input "${GITHUB_WORKSPACE}/build-android/MuseScoreAndroid-deployment-settings.json" \
-            --output "${GITHUB_WORKSPACE}/build-android/android-build" \
-            --android-platform android-31 \
-            --jdk "${JAVA_HOME}" \
-            --gradle
+        run: make -j2 apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
