@@ -14,7 +14,8 @@
 ## Current integration work
 
 - The Android Qt application project now references the upstream MuseScore include directories and the three native static libraries.
-- The Android app source is being connected to the upstream `MScore`, `MasterScore`, `MuseScoreCore`, score loading, layout, and page drawing APIs.
+- The Android app source is connected to the upstream `MScore`, `MasterScore`, `MuseScoreCore`, score loading, layout, and page drawing APIs.
+- The first integrated link exposed additional application-layer symbols (`NPlayEvent`/`EventMap`, preferences, revision metadata, and the undo logging category). The Android target now includes the upstream MIDI event and preferences translation units and supplies the Android revision/log-category definitions.
 - The app resource bundle now includes MuseScore's notation fonts and default resources.
 - A combined workflow, `android-full-arm64.yml`, compiles the notation engine, links the Android application, and packages an APK in one reproducible build.
 - The combined workflow is currently being tested. A successful core-library build alone does not prove that the complete Android app links or runs.
