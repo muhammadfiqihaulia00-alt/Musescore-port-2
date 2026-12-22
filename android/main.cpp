@@ -12,15 +12,7 @@
 #include <QPainter>
 #include <QStatusBar>
 #include <QToolBar>
-#include <QComboBox>
-#include <QSet>
-#include <QVariant>
-#include <QXmlStreamReader>
-#include <QXmlStreamWriter>
-#include <QtWidgets>
-#include <QtXml>
-#include <array>
-#include <set>
+#include <QLabel>
 #include <QtMath>
 
 #include "mscore.h"
@@ -83,10 +75,7 @@ public:
         return true;
     }
 
-    void zoomBy(qreal factor)
-    {
-        scale(factor, factor);
-    }
+    void zoomBy(qreal factor) { scale(factor, factor); }
 
     void fitScore()
     {
@@ -110,7 +99,6 @@ private:
             const QSize imageSize(
                 qMax(1, qCeil(bounds.width() * renderScale)),
                 qMax(1, qCeil(bounds.height() * renderScale)));
-
             QImage image(imageSize, QImage::Format_ARGB32_Premultiplied);
             image.fill(Qt::white);
 
@@ -142,10 +130,9 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("MuseScore Android"));
 
+    // Constructing MuseScoreCore only registers the core instance. Heavy MuseScore
+    // initialization is deliberately deferred until the user taps Initialize.
     Ms::MuseScoreCore core;
-    Ms::MScore::init();
-    Ms::MScore::pixelRatio = 1.0;
-    Ms::MScore::readDefaultStyle(QStringLiteral(":/styles/Leland.mss"));
 
     QMainWindow window;
     window.setWindowTitle(QStringLiteral("MuseScore Android"));
@@ -157,10 +144,44 @@ int main(int argc, char *argv[])
     auto *toolbar = window.addToolBar(QStringLiteral("Score"));
     toolbar->setMovable(false);
 
+    QAction *initializeAction = toolbar->addAction(QStringLiteral("Initialize MuseScore"));
     QAction *openAction = toolbar->addAction(QStringLiteral("Open"));
     QAction *zoomIn = toolbar->addAction(QStringLiteral("Zoom +"));
     QAction *zoomOut = toolbar->addAction(QStringLiteral("Zoom −"));
     QAction *fit = toolbar->addAction(QStringLiteral("Fit"));
+    openAction->setEnabled(false);
+    zoomIn->setEnabled(false);
+    zoomOut->setEnabled(false);
+    fit->setEnabled(false);
+
+    window.statusBar()->showMessage(
+        QStringLiteral("Qt runtime started. Tap Initialize MuseScore to start the notation engine."));
+
+    QObject::connect(initializeAction, &QAction::triggered,
+                     [&window, view, initializeAction, openAction, zoomIn, zoomOut, fit]() {
+        initializeAction->setEnabled(false);
+        window.statusBar()->showMessage(QStringLiteral("Initializing MuseScore 3.6.2..."));
+        QApplication::processEvents();
+
+        Ms::MScore::init();
+        Ms::MScore::pixelRatio = 1.0;
+        Ms::MScore::readDefaultStyle(QStringLiteral(":/styles/Leland.mss"));
+
+        QString error;
+        if (!view->loadScore(QStringLiteral(":/data/std_sample.mscx"), &error)) {
+            QMessageBox::warning(&window, QStringLiteral("MuseScore core"), error);
+            initializeAction->setEnabled(true);
+            return;
+        }
+
+        openAction->setEnabled(true);
+        zoomIn->setEnabled(true);
+        zoomOut->setEnabled(true);
+        fit->setEnabled(true);
+        window.statusBar()->showMessage(
+            QStringLiteral("MuseScore 3.6.2 notation engine initialized successfully."));
+        view->fitScore();
+    });
 
     QObject::connect(openAction, &QAction::triggered, [&window, view]() {
         const QString path = QFileDialog::getOpenFileName(
@@ -178,24 +199,10 @@ int main(int argc, char *argv[])
             window.statusBar()->showMessage(path, 5000);
     });
 
-    QObject::connect(zoomIn, &QAction::triggered, [view]() {
-        view->zoomBy(1.2);
-    });
-    QObject::connect(zoomOut, &QAction::triggered, [view]() {
-        view->zoomBy(1.0 / 1.2);
-    });
-    QObject::connect(fit, &QAction::triggered, [view]() {
-        view->fitScore();
-    });
-
-    QString error;
-    if (!view->loadScore(QStringLiteral(":/data/std_sample.mscx"), &error)) {
-        QMessageBox::critical(&window, QStringLiteral("MuseScore core"), error);
-    } else {
-        window.statusBar()->showMessage(QStringLiteral("MuseScore 3.6.2 notation engine connected"));
-    }
+    QObject::connect(zoomIn, &QAction::triggered, [view]() { view->zoomBy(1.2); });
+    QObject::connect(zoomOut, &QAction::triggered, [view]() { view->zoomBy(1.0 / 1.2); });
+    QObject::connect(fit, &QAction::triggered, [view]() { view->fitScore(); });
 
     window.show();
-    view->fitScore();
     return app.exec();
 }
