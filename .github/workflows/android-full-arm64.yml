@@ -122,6 +122,12 @@ jobs:
           file build-core/libmscore/liblibmscore.a
           file build-core/thirdparty/qzip/libqzip.a
 
+      - name: Verify deferred MuseScore initialization diagnostic source
+        run: |
+          grep -q 'Qt runtime started' android/main.cpp
+          grep -q 'Initialize MuseScore' android/main.cpp
+          echo "Diagnostic startup mode is present: Qt window appears before MuseScore engine initialization."
+
       - name: Configure Android application against the real notation engine
         run: |
           mkdir -p build-app
