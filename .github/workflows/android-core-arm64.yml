@@ -1,0 +1,105 @@
+name: MuseScore 3.6.2 Android notation core
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "android-port/**"
+    paths:
+      - "android/core/**"
+      - ".github/workflows/android-core-arm64.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-notation-core:
+    name: Compile MuseScore 3.6.2 notation core for Android ARM64
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out Android port
+        uses: actions/checkout@v4
+
+      - name: Check out pinned MuseScore 3.6.2 source
+        uses: actions/checkout@v4
+        with:
+          repository: musescore/MuseScore
+          ref: v3.6.2
+          path: upstream/MuseScore
+          fetch-depth: 1
+          submodules: false
+
+      - name: Set up Java for Android SDK tools
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK and pinned NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-31 build-tools;31.0.0 ndk;21.3.6528147"
+
+      - name: Select the NDK version supported by Qt 5.15.2
+        run: |
+          echo "ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/21.3.6528147" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/21.3.6528147" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK=$ANDROID_SDK_ROOT/ndk/21.3.6528147" >> "$GITHUB_ENV"
+
+      - name: Set up Java for Qt 5.15.2 Gradle tooling
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+
+      - name: Install Qt 5.15.2 for Android
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "5.15.2"
+          host: linux
+          target: android
+          arch: android
+          dir: ${{ runner.temp }}/Qt
+          cache: true
+
+      - name: Locate Qt CMake package files
+        run: |
+          find "$QT_ROOT_DIR" -type f \( -name 'Qt5Config.cmake' -o -name 'Qt5CoreConfig.cmake' -o -name 'Qt5GuiConfig.cmake' \) -print | sort
+
+      - name: Configure MuseScore notation core for Android ARM64
+        run: |
+          cmake -S android/core -B build-core \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-23 \
+            -DANDROID_STL=c++_shared \
+            -DMUSESCORE_SOURCE_DIR="$GITHUB_WORKSPACE/upstream/MuseScore" \
+            -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
+            -DQt5_DIR="$QT_ROOT_DIR/lib/cmake/Qt5" \
+            -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH \
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compile the upstream notation engine
+        run: cmake --build build-core --target libmscore --parallel 2
+
+      - name: Verify notation engine archive
+        run: |
+          find build-core -type f -name 'liblibmscore.a' -o -name 'libmusescore_core.a'
+          test -n "$(find build-core -type f -name 'liblibmscore.a' -o -name 'libmusescore_core.a')"
+
+      - name: Upload Android notation core
+        uses: actions/upload-artifact@v4
+        with:
+          name: musescore-3.6.2-notation-core-arm64
+          path: |
+            build-core/libmscore/*.a
+            build-core/global/*.a
+            build-core/thirdparty/freetype/*.a
+            build-core/thirdparty/qzip/*.a
+          if-no-files-found: error
+          retention-days: 14
