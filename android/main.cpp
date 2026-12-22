@@ -15,6 +15,8 @@
 #include <QLabel>
 #include <QtMath>
 
+#include <memory>
+
 #include "mscore.h"
 #include "musescoreCore.h"
 #include "page.h"
@@ -27,8 +29,8 @@ QString mscoreGlobalShare = QStringLiteral(":/");
 class ScoreCanvas final : public QGraphicsView
 {
 public:
-    explicit ScoreCanvas(Ms::MuseScoreCore *core, QWidget *parent = nullptr)
-        : QGraphicsView(parent), core_(core), scene_(new QGraphicsScene(this))
+    explicit ScoreCanvas(QWidget *parent = nullptr)
+        : QGraphicsView(parent), scene_(new QGraphicsScene(this))
     {
         setScene(scene_);
         setRenderHint(QPainter::Antialiasing, true);
@@ -41,8 +43,16 @@ public:
         setViewportUpdateMode(QGraphicsView::BoundingRectViewportUpdate);
     }
 
+    void setCore(Ms::MuseScoreCore *core) { core_ = core; }
+
     bool loadScore(const QString &path, QString *errorMessage = nullptr)
     {
+        if (!core_) {
+            if (errorMessage)
+                *errorMessage = QStringLiteral("MuseScore core is not initialized.");
+            return false;
+        }
+
         auto *candidate = new Ms::MasterScore(Ms::MScore::defaultStyle());
         const Ms::Score::FileError result = candidate->loadMsc(path, false);
         if (result != Ms::Score::FileError::FILE_NO_ERROR) {
@@ -130,15 +140,14 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("MuseScore Android"));
 
-    // Constructing MuseScoreCore only registers the core instance. Heavy MuseScore
-    // initialization is deliberately deferred until the user taps Initialize.
-    Ms::MuseScoreCore core;
+    // Do not construct MuseScoreCore before the first Qt window is visible.
+    std::unique_ptr<Ms::MuseScoreCore> core;
 
     QMainWindow window;
     window.setWindowTitle(QStringLiteral("MuseScore Android"));
     window.resize(960, 640);
 
-    auto *view = new ScoreCanvas(&core, &window);
+    auto *view = new ScoreCanvas(&window);
     window.setCentralWidget(view);
 
     auto *toolbar = window.addToolBar(QStringLiteral("Score"));
@@ -155,13 +164,20 @@ int main(int argc, char *argv[])
     fit->setEnabled(false);
 
     window.statusBar()->showMessage(
-        QStringLiteral("Qt runtime started. Tap Initialize MuseScore to start the notation engine."));
+        QStringLiteral("Qt window started. Tap Initialize MuseScore to load the notation engine."));
 
     QObject::connect(initializeAction, &QAction::triggered,
-                     [&window, view, initializeAction, openAction, zoomIn, zoomOut, fit]() {
+                     [&window, view, &core, initializeAction, openAction, zoomIn, zoomOut, fit]() {
         initializeAction->setEnabled(false);
-        window.statusBar()->showMessage(QStringLiteral("Initializing MuseScore 3.6.2..."));
+        window.statusBar()->showMessage(QStringLiteral("Starting MuseScore 3.6.2 core..."));
         QApplication::processEvents();
+
+        // This constructor was previously executed before window.show().
+        // It is now deferred until the user explicitly requests initialization.
+        if (!core) {
+            core.reset(new Ms::MuseScoreCore);
+            view->setCore(core.get());
+        }
 
         Ms::MScore::init();
         Ms::MScore::pixelRatio = 1.0;
