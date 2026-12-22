@@ -163,6 +163,7 @@ int main(int argc, char *argv[])
     zoomOut->setEnabled(false);
     fit->setEnabled(false);
 
+    // CI startup marker: Qt runtime started only after QApplication construction.
     window.statusBar()->showMessage(
         QStringLiteral("Qt window started. Tap Initialize MuseScore to load the notation engine."));
 
