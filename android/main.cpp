@@ -2,6 +2,9 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QDir>
+#include <QFile>
+#include <QStandardPaths>
 #include <QFileDialog>
 #include <QGraphicsPixmapItem>
 #include <QGraphicsScene>
@@ -135,6 +138,36 @@ private:
     Ms::MasterScore *score_ = nullptr;
 };
 
+// Android's file picker returns a content:// URI that may not end in .mscz.
+// MuseScore picks its reader from the file name, so copy the data into a
+// private file whose extension matches the actual content.
+static QString importScore(const QString &source, QString *error)
+{
+    QFile in(source);
+    if (!in.open(QIODevice::ReadOnly)) {
+        *error = QStringLiteral("Cannot read the file: %1").arg(in.errorString());
+        return QString();
+    }
+    const QByteArray data = in.readAll();
+    if (data.isEmpty()) {
+        *error = QStringLiteral("The selected file returned no data.");
+        return QString();
+    }
+
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    QDir().mkpath(dir);
+    const bool zipped = data.startsWith("PK");
+    const QString target = dir + (zipped ? QStringLiteral("/opened.mscz")
+                                         : QStringLiteral("/opened.mscx"));
+    QFile out(target);
+    if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate)
+        || out.write(data) != data.size()) {
+        *error = QStringLiteral("Cannot copy the file: %1").arg(out.errorString());
+        return QString();
+    }
+    return target;
+}
+
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
@@ -205,15 +238,21 @@ int main(int argc, char *argv[])
             &window,
             QStringLiteral("Open MuseScore file"),
             QString(),
-            QStringLiteral("MuseScore files (*.mscx *.mscz)"));
+            QString());
         if (path.isEmpty())
             return;
 
         QString error;
-        if (!view->loadScore(path, &error))
-            QMessageBox::warning(&window, QStringLiteral("Open score"), error);
-        else
-            window.statusBar()->showMessage(path, 5000);
+        const QString localPath = importScore(path, &error);
+        if (localPath.isEmpty() || !view->loadScore(localPath, &error)) {
+            // Show what was actually picked so a failure can be diagnosed.
+            QMessageBox::warning(&window, QStringLiteral("Open score"),
+                QStringLiteral("%1\n\nSource: %2\nCopied bytes: %3")
+                    .arg(error, path)
+                    .arg(localPath.isEmpty() ? 0 : QFile(localPath).size()));
+        } else {
+            window.statusBar()->showMessage(QStringLiteral("Score opened."), 5000);
+        }
     });
 
     QObject::connect(zoomIn, &QAction::triggered, [view]() { view->zoomBy(1.2); });
